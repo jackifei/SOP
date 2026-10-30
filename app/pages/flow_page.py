@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor
+from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QImage, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QSplitter,
+    QTabWidget,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -33,13 +34,15 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from app.pages.base_page import BasePage
     from app.services.config_service import ConfigService
+    from app.services.gesture_service import GestureService
     from app.services.image_hub import image_hub
-    from app.widgets import RoiCanvas, RoiEditorDialog
+    from app.widgets import CameraControlPanel, RoiCanvas, RoiEditorDialog
 else:
     from .base_page import BasePage
     from ..services.config_service import ConfigService
+    from ..services.gesture_service import GestureService
     from ..services.image_hub import image_hub
-    from ..widgets import RoiCanvas, RoiEditorDialog
+    from ..widgets import CameraControlPanel, RoiCanvas, RoiEditorDialog
 
 
 def _default_template(name: str) -> dict:
@@ -97,6 +100,8 @@ class FlowPage(BasePage):
     支持产品模板管理、模型/中文标签映射、检测流程步骤配置和手势选项。
     """
 
+    camera_metrics_changed = pyqtSignal(dict)
+
     DEFAULT_ROIS = ["全图", "ROI-1", "ROI-2"]
     GESTURES = ["无", "OK", "NG", "握拳", "手掌", "拇指向上", "拇指向下"]
 
@@ -111,15 +116,34 @@ class FlowPage(BasePage):
             "产品B": _default_template("产品B"),
         }
         self.config_service = ConfigService()
+        self.gesture_service = GestureService()
         self.current_template_name = ""
-        image_hub.image_changed.connect(self._on_shared_image)
+        image_hub.frame_changed.connect(self._on_shared_frame)
         self._build_ui()
         self._load_template("默认产品A")
-        current = image_hub.current_pixmap()
-        if current is not None:
-            self.roi_canvas.set_image(current)
+        current_frame = image_hub.current_frame()
+        if current_frame is not None:
+            self._on_shared_frame(current_frame)
+        else:
+            current = image_hub.current_pixmap()
+            if current is not None:
+                self.roi_canvas.set_image(current)
 
     def _build_ui(self) -> None:
+        self.tabs = QTabWidget()
+
+        self.tabs.addTab(self._build_flow_editor(), "流程编辑")
+
+        self.camera_panel = CameraControlPanel()
+        self.tabs.addTab(self.camera_panel, "相机控制")
+        self.camera_panel.status_changed.connect(self.set_result)
+        self.camera_panel.tip_changed.connect(self.set_tip)
+        self.camera_panel.camera_metrics_changed.connect(self.camera_metrics_changed)
+        self.camera_panel.center_cross_requested.connect(self.roi_canvas.center_cross)
+
+        self.add_to_content(self.tabs, stretch=1)
+
+    def _build_flow_editor(self) -> QWidget:
         top_splitter = QSplitter(Qt.Orientation.Horizontal)
         top_splitter.setChildrenCollapsible(False)
         top_splitter.setHandleWidth(5)
@@ -142,8 +166,7 @@ class FlowPage(BasePage):
         main_splitter.setStretchFactor(0, 1)
         main_splitter.setStretchFactor(1, 1)
         main_splitter.setSizes([360, 420])
-
-        self.add_to_content(main_splitter, stretch=1)
+        return main_splitter
 
     def _build_roi_area(self) -> QGroupBox:
         group = QGroupBox("ROI 配置区")
@@ -168,8 +191,34 @@ class FlowPage(BasePage):
         self.show_cross_check.toggled.connect(self.roi_canvas.set_show_cross)
         return group
 
-    def _on_shared_image(self, pixmap) -> None:
-        self.roi_canvas.set_image(pixmap)
+    def _on_shared_frame(self, frame) -> None:
+        if frame is None:
+            return
+        if self.gesture_service.is_enabled():
+            frame = self.gesture_service.process(frame)
+        self.roi_canvas.set_image(self._frame_to_pixmap(frame))
+
+    @staticmethod
+    def _frame_to_pixmap(frame) -> QPixmap:
+        height, width = frame.shape[:2]
+        qimage = QImage(
+            frame.data, width, height, 3 * width, QImage.Format.Format_RGB888
+        ).rgbSwapped().copy()
+        return QPixmap.fromImage(qimage)
+
+    def _toggle_gesture_recognition(self, enabled: bool) -> None:
+        self.gesture_service.set_enabled(enabled)
+        if enabled and not self.gesture_service.available:
+            self.set_tip(
+                "操作提示：手势识别不可用，请确认已安装 mediapipe "
+                "且存在 models/gesture_recognizer.task。"
+            )
+        else:
+            self.set_tip("操作提示：手势识别已开启。" if enabled else "操作提示：手势识别已关闭。")
+
+    def _on_gesture_result(self, info: dict) -> None:
+        names = [item["name"] for item in info.get("gestures", [])]
+        self.gesture_status_label.setText("手势：" + ("、".join(names) if names else "未识别"))
 
     def _build_combined_area(self) -> QGroupBox:
         group = QGroupBox("产品模板 / 模型标签")
@@ -193,6 +242,15 @@ class FlowPage(BasePage):
         self.model_file_label = QLabel("模型文件：未加载")
         self.model_file_label.setStyleSheet("color: #9d9d9d;")
         layout.addWidget(self.model_file_label)
+
+        recognition_row = QHBoxLayout()
+        self.recognize_hand_check = QCheckBox("开启手势识别")
+        self.gesture_status_label = QLabel("手势：--")
+        self.gesture_status_label.setObjectName("pageTip")
+        recognition_row.addWidget(self.recognize_hand_check)
+        recognition_row.addWidget(self.gesture_status_label)
+        recognition_row.addStretch(1)
+        layout.addLayout(recognition_row)
 
         label_buttons = QHBoxLayout()
         self.load_model_button = QPushButton("加载模型")
@@ -220,6 +278,8 @@ class FlowPage(BasePage):
         self.load_model_button.clicked.connect(self._load_model)
         self.load_labels_button.clicked.connect(self._load_labels)
         self.clear_labels_button.clicked.connect(self._clear_labels)
+        self.recognize_hand_check.toggled.connect(self._toggle_gesture_recognition)
+        self.gesture_service.gesture_changed.connect(self._on_gesture_result)
         return group
 
     def _build_template_area(self) -> QGroupBox:
@@ -514,6 +574,11 @@ class FlowPage(BasePage):
 
     def auto_save_config(self) -> None:
         self._save_current_template()
+        self.camera_panel.save_config()
+
+    def closeEvent(self, event) -> None:
+        self.camera_panel.shutdown()
+        super().closeEvent(event)
 
     def _load_model(self) -> None:
         # 插入点：实际模型加载器（ONNX Runtime / OpenVINO / TensorRT）可在此替换。

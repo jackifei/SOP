@@ -18,7 +18,6 @@ from PyQt6.QtWidgets import (
 from .help_dialog import HelpDialog
 from .checkdog.license_manager import LicenseManager
 from .pages import (
-    CameraPage,
     FlowPage,
     HardwareConfigPage,
     LogPage,
@@ -32,7 +31,6 @@ from .status_bar import StatusBar
 
 
 NAV_ITEMS = [
-    ("相机管理", CameraPage),
     ("运行看板", RunDashboardPage),
     ("流程编辑", FlowPage),
     ("硬件配置", HardwareConfigPage),
@@ -87,7 +85,7 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(page)
             # 将各页面顶部提示同步到主窗口导航栏右侧，减少页面内占用。
             page.tip_changed.connect(self._on_page_tip_changed)
-            if isinstance(page, CameraPage):
+            if isinstance(page, FlowPage):
                 page.camera_metrics_changed.connect(self._on_camera_metrics_changed)
             if isinstance(page, RunDashboardPage):
                 page.dashboard_full_status_changed.connect(self._on_dashboard_full_status_changed)

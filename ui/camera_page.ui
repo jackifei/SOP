@@ -34,25 +34,23 @@
         <widget class="QGroupBox" name="cameraControlGroup">
          <property name="title"><string>相机控制</string></property>
          <layout class="QFormLayout" name="cameraControlForm">
-          <item row="0" column="0"><widget class="QLabel" name="cameraTypeLabel"><property name="text"><string>相机类型</string></property></widget></item>
-          <item row="0" column="1"><widget class="QComboBox" name="cameraTypeCombo"/></item>
-          <item row="1" column="0"><widget class="QLabel" name="driverLabel"><property name="text"><string>驱动选择</string></property></widget></item>
-          <item row="1" column="1"><widget class="QComboBox" name="driverCombo"/></item>
-          <item row="2" column="0"><widget class="QLabel" name="cameraListLabel"><property name="text"><string>相机列表</string></property></widget></item>
-          <item row="2" column="1"><widget class="QComboBox" name="cameraListCombo"/></item>
-          <item row="3" column="1"><widget class="QPushButton" name="enumerateButton"><property name="text"><string>枚举相机</string></property></widget></item>
-          <item row="4" column="1"><widget class="QPushButton" name="openCameraButton"><property name="text"><string>打开相机</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+          <item row="0" column="0"><widget class="QLabel" name="driverLabel"><property name="text"><string>驱动选择</string></property></widget></item>
+          <item row="0" column="1"><widget class="QComboBox" name="driverCombo"/></item>
+          <item row="1" column="0"><widget class="QLabel" name="cameraListLabel"><property name="text"><string>相机列表</string></property></widget></item>
+          <item row="1" column="1"><widget class="QComboBox" name="cameraListCombo"/></item>
+          <item row="2" column="1"><widget class="QPushButton" name="enumerateButton"><property name="text"><string>枚举相机</string></property></widget></item>
+          <item row="3" column="1"><widget class="QPushButton" name="openCameraButton"><property name="text"><string>打开相机</string></property><property name="checkable"><bool>true</bool></property></widget></item>
          </layout>
         </widget>
        </item>
        <item>
         <widget class="QGroupBox" name="paramGroup">
-         <property name="title"><string>参数设置区</string></property>
+         <property name="title"><string>相机参数</string></property>
          <layout class="QFormLayout" name="paramForm">
           <item row="0" column="0"><widget class="QLabel" name="exposureLabel"><property name="text"><string>曝光时间</string></property></widget></item>
-          <item row="0" column="1"><widget class="QDoubleSpinBox" name="exposureSpin"/></item>
-          <item row="1" column="0"><widget class="QLabel" name="gainLabel"><property name="text"><string>增益</string></property></widget></item>
-          <item row="1" column="1"><widget class="QDoubleSpinBox" name="gainSpin"/></item>
+          <item row="0" column="1"><widget class="QDoubleSpinBox" name="exposureSpin"><property name="suffix"><string> ms</string></property></widget></item>
+          <item row="1" column="1"><widget class="QPushButton" name="setExposureButton"><property name="text"><string>设置曝光</string></property></widget></item>
+          <item row="2" column="1"><widget class="QPushButton" name="readExposureButton"><property name="text"><string>读取曝光</string></property></widget></item>
          </layout>
         </widget>
        </item>

@@ -1,5 +1,4 @@
 from .base_page import BasePage
-from .camera_page import CameraPage
 from .flow_page import FlowPage
 from .hardware_config_page import HardwareConfigPage
 from .log_page import LogPage
@@ -11,7 +10,6 @@ from .run_dashboard_page import RunDashboardPage
 
 __all__ = [
     "BasePage",
-    "CameraPage",
     "FlowPage",
     "HardwareConfigPage",
     "LogPage",
