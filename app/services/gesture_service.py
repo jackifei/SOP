@@ -30,7 +30,7 @@ class GestureService(QObject):
     官方例程（模型与调用方式）：
     https://github.com/google-ai-edge/mediapipe-samples/tree/main/examples/gesture_recognizer
 
-    模型默认从项目根目录 models/gesture_recognizer.task 加载；
+    模型默认从项目根目录 assets/mediapipe/gesture_recognizer.task 加载；
     识别结果（手势名称与置信度）通过 gesture_changed 信号通知界面，
     process() 返回绘制了手部骨架的图像。
     """
@@ -53,8 +53,8 @@ class GestureService(QObject):
     @staticmethod
     def _default_model_path() -> Path:
         if getattr(sys, "frozen", False):
-            return Path(sys.executable).resolve().parent / "models" / "gesture_recognizer.task"
-        return Path(__file__).resolve().parents[2] / "models" / "gesture_recognizer.task"
+            return Path(sys.executable).resolve().parent / "assets" / "mediapipe" / "gesture_recognizer.task"
+        return Path(__file__).resolve().parents[2] / "assets" / "mediapipe" / "gesture_recognizer.task"
 
     @staticmethod
     def _create_recognizer(model_path: Path):

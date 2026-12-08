@@ -211,7 +211,7 @@ class FlowPage(BasePage):
         if enabled and not self.gesture_service.available:
             self.set_tip(
                 "操作提示：手势识别不可用，请确认已安装 mediapipe "
-                "且存在 models/gesture_recognizer.task。"
+                "且存在 assets/mediapipe/gesture_recognizer.task。"
             )
         else:
             self.set_tip("操作提示：手势识别已开启。" if enabled else "操作提示：手势识别已关闭。")

@@ -1,8 +1,16 @@
-"""业务服务层，后续可在此接入相机、MES、数据库、统计等真实服务。"""
+"""业务服务层，承载项目、配置、看板等与页面交互的服务。"""
 
 from .dashboard_service import DashboardService
 from .config_service import ConfigService
 from .image_hub import ImageHub, image_hub
 from .production_stats_service import ProductionStatsService
+from .project_service import ProjectService
 
-__all__ = ["ConfigService", "DashboardService", "ImageHub", "image_hub", "ProductionStatsService"]
+__all__ = [
+    "ConfigService",
+    "DashboardService",
+    "ImageHub",
+    "ProjectService",
+    "ProductionStatsService",
+    "image_hub",
+]

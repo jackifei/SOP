@@ -1,0 +1,49 @@
+# =========================================================
+# 装配视频 SOP 训练系统 - 全局配置
+#
+# 使用方法：
+#   - 由 config_service 读取，作为项目级默认值；
+#   - 具体项目可另存 project.json，覆盖这里同名字段；
+#   - 直接编辑本文件即可改变默认模型、路径与训练超参数。
+# =========================================================
+
+# 项目信息（空值表示尚未创建项目）
+project:
+  name: ""
+  version: ""
+  root_dir: ""
+
+# 数据与产物路径（相对项目根目录）
+paths:
+  videos: data/videos            # 采集/导入的视频
+  annotations: data/annotations  # 时间段标注 JSON
+  features: data/features        # 逐帧特征 NPZ
+  weights: weights               # 模型权重 .pt / .onnx
+  reports: reports               # 导出的 SOP 报告
+
+# 模型选型（识别用 YOLOv26，手势用 MediaPipe Hands）
+models:
+  part_detector: "YOLOv26-n"       # 零件检测，可选 n/s/m
+  pose_estimator: "YOLOv26-pose"   # 人体姿态 17 关键点
+  hand_estimator: "MediaPipe Hands"  # 手部 21 关键点
+  part_weights: "weights/yolo_parts.pt"   # 零件检测训练权重
+  sop_weights: "weights/sop_lstm.pt"      # SOPNet 时序模型权重
+
+# 时序模型输入（滑窗）
+sequence:
+  window_length: 64   # 滑窗长度（帧）
+  step: 32            # 滑窗步长（帧），重叠采样增加样本
+  feature_dim: 300    # 每帧特征向量维度（按文档约 300 维）
+
+# 训练超参数（训练页默认值）
+training:
+  epochs: 200
+  lr: 0.001
+  batch_size: 32
+  device: "cpu"       # cpu 或 cuda
+  split_ratio: 0.8    # 训练/验证按视频划分的比例
+
+# SOP 报告导出
+report:
+  template: "sop_report.html"   # Jinja2 模板（阶段7 接入）
+  output_format: "pdf"          # pdf 或 html
