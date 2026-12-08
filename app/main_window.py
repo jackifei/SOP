@@ -18,27 +18,23 @@ from PyQt6.QtWidgets import (
 from .help_dialog import HelpDialog
 from .checkdog.license_manager import LicenseManager
 from .pages import (
-    FlowPage,
-    HardwareConfigPage,
-    LogPage,
-    MesPage,
-    ParametersPage,
-    PersonnelPage,
-    ResultQueryPage,
-    RunDashboardPage,
+    FeatureExtractionPage,
+    InferencePage,
+    PartAnnotationPage,
+    ProjectPage,
+    TrainingPage,
+    VideoAnnotationPage,
 )
 from .status_bar import StatusBar
 
 
 NAV_ITEMS = [
-    ("运行看板", RunDashboardPage),
-    ("流程编辑", FlowPage),
-    ("硬件配置", HardwareConfigPage),
-    ("结果查询", ResultQueryPage),
-    ("MES对接", MesPage),
-    ("日志", LogPage),
-    ("参数", ParametersPage),
-    ("人员管理", PersonnelPage),
+    ("项目管理", ProjectPage),
+    ("视频标注", VideoAnnotationPage),
+    ("零件标注", PartAnnotationPage),
+    ("特征提取", FeatureExtractionPage),
+    ("训练", TrainingPage),
+    ("推理/预测", InferencePage),
 ]
 
 # 新增页面时：在 app/pages 下创建页面类，并在此列表中注册即可。
@@ -47,14 +43,12 @@ NAV_ITEMS = [
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("秦皇岛文视科技有限公司")
+        self.setWindowTitle("装配视频 SOP 训练系统")
         self.resize(1440, 860)
         self.setMinimumSize(1100, 700)
 
         self.status_bar = StatusBar()
         self.license_manager = LicenseManager()
-        for key in ("dashboard_runtime", "dashboard_shift", "dashboard_cycle", "dashboard_device"):
-            self.status_bar.add_item(key, "", side="right")
         self.stack = QStackedWidget()
         self.button_group = QButtonGroup(self)
         self.button_group.setExclusive(True)
@@ -85,13 +79,6 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(page)
             # 将各页面顶部提示同步到主窗口导航栏右侧，减少页面内占用。
             page.tip_changed.connect(self._on_page_tip_changed)
-            if isinstance(page, FlowPage):
-                page.camera_metrics_changed.connect(self._on_camera_metrics_changed)
-            if isinstance(page, RunDashboardPage):
-                page.dashboard_full_status_changed.connect(self._on_dashboard_full_status_changed)
-                page.template_changed.connect(self._on_dashboard_template_changed)
-                page.publish_full_status()
-                self._on_dashboard_template_changed(page.current_template_name)
 
     def _build_nav_bar(self) -> QFrame:
         bar = QFrame()
@@ -153,33 +140,6 @@ class MainWindow(QMainWindow):
     def _on_page_tip_changed(self, tip: str) -> None:
         if self.global_tip_label is not None:
             self.global_tip_label.setText(tip)
-
-    def _on_dashboard_full_status_changed(self, data: dict) -> None:
-        self.status_bar.set_status(
-            "dashboard_runtime",
-            f"运行时长：{data.get('runtime', '')}" if data.get("runtime") else "",
-        )
-        self.status_bar.set_status(
-            "dashboard_shift",
-            f"当班产量：{data.get('shift_output', '')}" if data.get("shift_output") else "",
-        )
-        self.status_bar.set_status(
-            "dashboard_cycle",
-            f"平均节拍：{data.get('average_cycle', '')}" if data.get("average_cycle") else "",
-        )
-        self.status_bar.set_status(
-            "dashboard_device",
-            f"设备状态：{data.get('device_state', '')}" if data.get("device_state") else "",
-        )
-
-    def _on_dashboard_template_changed(self, template_name: str) -> None:
-        self.status_bar.set_status("template", f"模板: {template_name}")
-
-    def _on_camera_metrics_changed(self, data: dict) -> None:
-        fps = data.get("fps", "--")
-        image_size = data.get("image_size", "--")
-        self.status_bar.set_status("fps", f"FPS: {fps}")
-        self.status_bar.set_status("image_size", f"图像: {image_size}")
 
     def _show_help(self) -> None:
         if self.help_dialog is None:

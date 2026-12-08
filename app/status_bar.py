@@ -34,20 +34,15 @@ class StatusBar(QWidget):
 
         self._items: dict[str, QLabel] = {}
 
-        # 左侧状态项：用于系统就绪、硬件连接、相机连接和当前页面。
+        # 左侧状态项：项目、模型、当前页面等全局状态。
         self.add_item("ready", "就绪", kind="ok")
-        self.add_item("fps", "FPS: --")
-        self.add_item("image_size", "图像: --")
-        self.add_item("hardware", "硬件: 未连接", kind="warn")
-        # 相机状态更新示例：
-        # self.set_status("camera", "相机: 已连接 GIGE-CAM-01", kind="ok")
-        self.add_item("camera", "相机: 未连接", kind="warn")
-        self.add_item("page", "界面: 相机管理")
+        self.add_item("project", "项目: 未打开", kind="warn")
+        self.add_item("model", "模型: YOLOv26", kind="info")
+        self.add_item("page", "界面: 项目管理")
 
         # 插入点：新增全局状态项时，在这里继续调用 add_item 即可。
 
         self.add_item("user", "用户: 管理员", side="right")
-        self.add_item("template", "模板: 默认产品A", side="right")
         self.add_item("clock", "", side="right")
 
         self._clock_timer = QTimer(self)
