@@ -7,3 +7,14 @@ dist/
 build/
 config
 flow
+
+# 装配视频 SOP 训练系统：运行期数据与模型产物
+data/
+weights/
+reports/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.task
+*.npz
