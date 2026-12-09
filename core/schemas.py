@@ -139,6 +139,31 @@ class VideoAnnotation:
 
 
 @dataclass
+class VideoItem:
+    """项目中的一条视频记录。
+
+    字段含义：
+        path  相对项目 root_dir 的路径，如 data/videos/01.mp4
+        step  所属步骤类别；空字符串表示“未分类”。
+              注意：step 只作为采集时的默认分类，最终帧级步骤归属以视频标注为准。
+    """
+
+    path: str
+    step: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        """转为可 JSON 序列化的字典。"""
+        return {"path": self.path, "step": self.step}
+
+    @classmethod
+    def from_dict(cls, data: Any) -> "VideoItem":
+        """从字典或旧版纯字符串构造（兼容早期 project.json 的 videos 格式）。"""
+        if isinstance(data, str):
+            return cls(path=data, step="")
+        return cls(path=str(data.get("path", "")), step=str(data.get("step", "")))
+
+
+@dataclass
 class ProjectInfo:
     """项目配置：产品信息 + 两套类别表（步骤 / 零件）。
 
@@ -151,7 +176,7 @@ class ProjectInfo:
         root_dir     项目根目录（project.json 所在目录）
         step_classes 步骤类别表（全局唯一、语义统一）
         part_classes 零件类别表（全局唯一）
-        videos       视频相对路径列表（相对 root_dir，例如 data/videos/01.mp4）
+        videos       视频记录列表（路径 + 所属步骤类别）
     """
 
     name: str = ""
@@ -159,11 +184,18 @@ class ProjectInfo:
     root_dir: str = ""
     step_classes: list[str] = field(default_factory=list)
     part_classes: list[str] = field(default_factory=list)
-    videos: list[str] = field(default_factory=list)
+    videos: list[VideoItem] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """转为 JSON 字典。"""
-        return asdict(self)
+        return {
+            "name": self.name,
+            "version": self.version,
+            "root_dir": self.root_dir,
+            "step_classes": [str(x) for x in self.step_classes],
+            "part_classes": [str(x) for x in self.part_classes],
+            "videos": [v.to_dict() for v in self.videos],
+        }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ProjectInfo":
@@ -174,7 +206,7 @@ class ProjectInfo:
             root_dir=str(data.get("root_dir", "")),
             step_classes=[str(x) for x in data.get("step_classes", [])],
             part_classes=[str(x) for x in data.get("part_classes", [])],
-            videos=[str(x) for x in data.get("videos", [])],
+            videos=[VideoItem.from_dict(x) for x in data.get("videos", [])],
         )
 
     def to_json(self, path: Path) -> Path:
@@ -212,5 +244,6 @@ __all__ = [
     "FEATURE_NPZ_SCHEMA",
     "ProjectInfo",
     "Step",
+    "VideoItem",
     "VideoAnnotation",
 ]

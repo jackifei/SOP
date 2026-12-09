@@ -28,12 +28,20 @@ from .schemas import (
     FEATURE_NPZ_SCHEMA,
     ProjectInfo,
     Step,
+    VideoItem,
     VideoAnnotation,
 )
+from .annotation import build_class_map, expand_to_frame_labels, validate_annotation
+from .video import VideoReader
 
 __all__ = [
     "FEATURE_NPZ_SCHEMA",
     "ProjectInfo",
     "Step",
+    "VideoItem",
     "VideoAnnotation",
+    "VideoReader",
+    "build_class_map",
+    "expand_to_frame_labels",
+    "validate_annotation",
 ]
